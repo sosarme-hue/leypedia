@@ -43,6 +43,63 @@ def gform(c, es):
     return (f'<form class="form" id="f" autocomplete="off">{rows}{bl}'
             f'<p class="safe">{"Tus datos no salen de este navegador: no se envían ni se guardan." if es else "Les teves dades no surten d&#39;aquest navegador: no s&#39;envien ni es desen."}</p></form>')
 
+
+import re as _re, html as _html
+HUECO, CORTO = "______________________________", "__________"
+
+def _flat(fs):
+    for y in fs:
+        if isinstance(y, list):
+            yield from _flat(y)
+        else:
+            yield y
+
+def prerender(c, es, data):
+    """Texto del modelo ya escrito en la página (con huecos), para que se lea sin JavaScript.
+    Imita T.gen de app.js con los valores por defecto del formulario y los nombres en blanco."""
+    fs = {x[0]: x for x in _flat([localize(y, es) for y in c["f"]])}
+    fs.setdefault("ci", ("ci", "", "", "text", "Barcelona", ""))
+    def eur(n):
+        try:
+            v = float(n or 0)
+        except ValueError:
+            v = 0
+        s = f"{v:,.2f}".replace(",", "X").replace(".", ",").replace("X", ".")
+        ent, dec = s.split(",")
+        if es and len(ent.replace(".", "")) == 4:  # es-ES no agrupa los miles con 4 cifras; ca-ES sí
+            ent = ent.replace(".", "")
+        return f"{ent},{dec} €"
+    def num(n):
+        try:
+            v = float(n or 0)
+        except ValueError:
+            v = 0
+        v = int(v) if v == int(v) else v
+        return str(v)
+    def fill(t):
+        t = t.replace("{fecha}", "____ de ______________ de ______")
+        def rep(m):
+            k_, id_ = m.group(1), m.group(2)
+            f = fs.get(id_)
+            v = (f[4] if f and len(f) > 4 and f[3] in ("text", "number") else "") or ""
+            v = str(v).strip()
+            if k_ == "n": return HUECO
+            if k_ == "t": return _html.escape(v) if v else CORTO
+            if k_ == "T": return _html.escape(v) if v else HUECO
+            if k_ == "e": return eur(v)
+            if k_ == "d": return num(v)
+            if k_ == "s": return (f[4][0][1] if es else f[4][0][2]) if f and f[3] == "select" else ""
+            if k_ == "a": return HUECO + "<br>" + HUECO
+            return m.group(0)
+        return _re.sub(r"\{(n|t|T|e|d|s|a):(\w+)\}", rep, t)
+    out = "<h3>" + data["t"] + "</h3><p>" + fill(data["i"]) + "</p>"
+    out += "".join("<p>" + (("<b>" + x[0] + "</b> ") if x[0] else "") + fill(x[1]) + "</p>" for x in data["c"])
+    if data["f"]:
+        out += "<p>" + data["f"] + "</p>"
+    n = len(data["s"])
+    out += '<div class="firma' + (" one" if n == 1 else " three" if n == 3 else "") + '">' + "".join("<div>" + x + "</div>" for x in data["s"]) + "</div>"
+    return out
+
 def gpage(c, lang):
     es = lang == "es"
     i = 0 if es else 1
@@ -56,7 +113,7 @@ def gpage(c, lang):
 <p class="lead">{c["lead"][i]} {"Rellena los datos y el documento se escribe solo, en tu navegador." if es else "Omple les dades i el document s&#39;escriu sol, al teu navegador."}</p>
 <div class="meta">{m}</div></div>
 <div class="gen" style="padding-block:24px 46px">{gform(c, es)}
-<div style="min-width:0"><article class="doc" id="doc" aria-live="polite" data-tipo="gen"></article>
+<div style="min-width:0"><article class="doc" id="doc" aria-live="polite" data-tipo="gen">{prerender(c, es, data)}</article>
 <script type="application/json" id="cdata">{js}</script>
 <div class="actions"><button type="button" id="copiar">{"Copiar texto" if es else "Copiar el text"}</button><button type="button" class="ghost" id="imprimir">{"Imprimir o guardar en PDF" if es else "Imprimir o desar en PDF"}</button><button type="button" class="ghost" id="borrar">{"Borrar datos" if es else "Esborrar les dades"}</button><span class="status" id="cmsg"></span></div>
 <div class="box" style="margin-top:16px"><h3>{"Consejos" if es else "Consells"}</h3>{ul(c["tips"][i])}</div>

@@ -58,7 +58,7 @@ def seo_head(pid, lang, route, p, title):
     url = BASE + route
     desc = _h.escape(_h.unescape(p["desc"]), quote=True)
     t = _h.escape(_h.unescape(title), quote=True)
-    out = [f'<meta name="robots" content="{"noindex, follow" if pid == "buscar" else "index, follow, max-image-preview:large"}">']
+    out = [f'<meta name="robots" content="{"noindex, follow" if (pid == "buscar" or p.get("noindex")) else "index, follow, max-image-preview:large"}">']
     if SEO.get("google"): out.append(f'<meta name="google-site-verification" content="{SEO["google"]}">')
     if SEO.get("bing"): out.append(f'<meta name="msvalidate.01" content="{SEO["bing"]}">')
     if SEO.get("ga"): out.append(f'<meta name="lp-ga" content="{SEO["ga"]}">')
@@ -195,9 +195,16 @@ def _sm(pid, L):
             f'<xhtml:link rel="alternate" hreflang="es" href="{BASE}{a}"/><xhtml:link rel="alternate" hreflang="ca" href="{BASE}{b}"/>'
             f'<xhtml:link rel="alternate" hreflang="x-default" href="{BASE}{a}"/></url>\n')
 sm = ('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n'
-      + "".join(_sm(pid, L) for pid in ROUTES if pid in PAGES and pid not in ("buscar",) for L in ("es", "ca")) + "</urlset>\n")
+      + "".join(_sm(pid, L) for pid in ROUTES if pid in PAGES and pid not in ("buscar",) and not PAGES[pid]["es"].get("noindex") for L in ("es", "ca")) + "</urlset>\n")
 open(os.path.join(OUT, "sitemap.xml"), "w").write(sm)
 open(os.path.join(OUT, "robots.txt"), "w").write(f"User-agent: *\nDisallow: /api/\nSitemap: {BASE}sitemap.xml\n")
 if SEO.get("indexnow"):
     open(os.path.join(OUT, SEO["indexnow"] + ".txt"), "w").write(SEO["indexnow"])
 print(len(routes), "páginas")
+
+# Texto de los 5 contratos con plantilla propia dentro de la página (necesita node y playwright)
+import subprocess
+try:
+    subprocess.run(["node", os.path.join(HERE, "prerender.js"), OUT], check=True)
+except Exception as _e:
+    print("AVISO: no se ha podido escribir el texto de los 5 contratos con plantilla propia:", _e)

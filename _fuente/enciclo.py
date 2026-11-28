@@ -312,6 +312,14 @@ def pcard(s, lang, ep=""):
     yrs = f"{a} – {b}" if b else f"n. {a}"
     return f'<a class="pers" href="{{p{k(s)}}}">{img}<b>{n}</b><span>{yrs}</span><span>{re_ if lang == "es" else rc}</span>' + (f'<i class="ep">{ep}</i>' if ep else '') + '</a>'
 
+def pbio(s, lang):
+    """Biografía completa del personaje dentro de la página de su época (las fichas sueltas son cortas y no se indexan)."""
+    es = lang == "es"
+    n, a, b, ep, re_, rc, te, tc, ae, ac = P[s]
+    yrs = f"{a} – {b}" if b else f"n. {a}"
+    return (f'<h3 id="{s}"><a href="{{p{k(s)}}}">{n}</a> <span class="status">({yrs}) · {re_ if es else rc}</span></h3>'
+            + (te if es else tc) + f'<p><i>{"Anécdota" if es else "Anècdota"}:</i> {ae if es else ac}</p>')
+
 def epoca_page(e, lang):
     es = lang == "es"
     (eid, _, _, yrs, te, tc, im, re_, rc, ce, cc, ae, ac, cue, cuc, pers) = e
@@ -322,7 +330,8 @@ def epoca_page(e, lang):
       + f'<h2>{"Los principales cambios" if es else "Els principals canvis"}</h2>' + ul(ce if es else cc)
       + f'<h2>{"Anécdota" if es else "Anècdota"}</h2><p>{ae if es else ac}</p>'
       + f'<div class="claro"><span class="label">{"Curiosidad" if es else "Curiositat"}</span><p>{cue if es else cuc}</p></div>'
-      + (f'<h2>{"Personajes" if es else "Personatges"}</h2><div class="perslist">' + "".join(pcard(s, lang) for s in pers) + '</div>' if pers else "")
+      + (f'<h2>{"Personajes" if es else "Personatges"}</h2><div class="perslist">' + "".join(pcard(s, lang) for s in pers) + '</div>'
+         + "".join(pbio(s, lang) for s in pers if s in P) if pers else "")
       + '<div class="pn">' + (f'<a href="{{e{k(prev[0])}}}">‹ {prev[4] if es else prev[5]}</a>' if prev else '<span></span>')
       + (f'<a href="{{e{k(nxt[0])}}}">{nxt[4] if es else nxt[5]} ›</a>' if nxt else '') + '</div>')
     side = (foto(im, te if es else tc, lang)
@@ -373,7 +382,7 @@ def build_enciclo():
             continue
         PAGES["p" + k(s)] = {L: dict(title=P[s][0], desc=f"{P[s][0]} ({P[s][1]}{'–' + P[s][2] if P[s][2] else ''}): {P[s][4] if L == 'es' else P[s][5]}.",
             crumbs=[("historia", "Historia" if L == "es" else "Història"), ("enciclopedia", "Enciclopedia" if L == "es" else "Enciclopèdia")],
-            html=persona_page(s, L)) for L in ("es", "ca")}
+            html=persona_page(s, L), noindex=True) for L in ("es", "ca")}
     PAGES["enciclopedia"] = {L: dict(title="Enciclopedia de historia del derecho" if L == "es" else "Enciclopèdia d'història del dret",
         desc="La historia del derecho en España y Catalunya, de Roma a hoy: épocas, cambios, anécdotas y personajes." if L == "es" else "La història del dret a Espanya i Catalunya, de Roma a avui: èpoques, canvis, anècdotes i personatges.",
         crumbs=[("historia", "Historia" if L == "es" else "Història")],
