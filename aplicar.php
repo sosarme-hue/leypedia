@@ -37,7 +37,7 @@ foreach ($lotes as $lf) {
     }
     $nuevo[$o['f']] = $c;
   }
-  foreach (($L['sitemaps'] ?? []) as $s) { $nuevo[$s] = file_get_contents("$aqui/payload/sitemap-auto-1.xml"); }
+  foreach (($L['sitemaps'] ?? []) as $s) { $nuevo[$s] = file_get_contents("$aqui/payload/" . $L['sitemap_src']); }
   if (!empty($L['htaccess'])) {
     $h = is_file("$raiz/.htaccess") ? file_get_contents("$raiz/.htaccess") : '';
     if (strpos($h, 'BEGIN www-a-sin-www') === false) $nuevo['.htaccess'] = file_get_contents("$aqui/payload/htaccess-www.txt") . $h;
