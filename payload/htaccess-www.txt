@@ -1,0 +1,8 @@
+# BEGIN www-a-sin-www (28-11-2026: una sola versión de la web para Google)
+<IfModule mod_rewrite.c>
+RewriteEngine On
+RewriteCond %{HTTP_HOST} ^www\.mythicapedia\.com$ [NC]
+RewriteRule ^(.*)$ https://mythicapedia.com/$1 [R=301,L]
+</IfModule>
+# END www-a-sin-www
+
