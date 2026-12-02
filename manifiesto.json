@@ -86,6 +86,18 @@
    ]
   },
   {
+   "clave": "navidad-perro-comida-dogfy",
+   "fecha": "2026-12-11",
+   "archivos": [
+    "blog/navidad-perro-comida-dogfy.html",
+    "en/blog/christmas-dog-food-dogfy.html"
+   ],
+   "urls": [
+    "https://catdogpedia.com/blog/navidad-perro-comida-dogfy.html",
+    "https://catdogpedia.com/en/blog/christmas-dog-food-dogfy.html"
+   ]
+  },
+  {
    "clave": "regalos-perros-gatos",
    "fecha": "2026-12-15",
    "archivos": [
@@ -192,6 +204,17 @@
   },
   {
    "fecha": "2026-12-08",
+   "archivos": [
+    "blog/index.html",
+    "index.html",
+    "assets/buscar.json",
+    "en/blog/index.html",
+    "en/index.html",
+    "en/assets/buscar.json"
+   ]
+  },
+  {
+   "fecha": "2026-12-11",
    "archivos": [
     "blog/index.html",
     "index.html",
