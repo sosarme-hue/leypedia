@@ -215,6 +215,18 @@
    ]
   },
   {
+   "fecha": "2026-12-06",
+   "archivos": [
+    "blog/index.html",
+    "index.html",
+    "assets/buscar.json",
+    "en/blog/index.html",
+    "en/index.html",
+    "en/assets/buscar.json",
+    "assets/cdp.js"
+   ]
+  },
+  {
    "fecha": "2026-12-08",
    "archivos": [
     "blog/index.html",
