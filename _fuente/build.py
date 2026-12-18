@@ -208,3 +208,8 @@ try:
     subprocess.run(["node", os.path.join(HERE, "prerender.js"), OUT], check=True)
 except Exception as _e:
     print("AVISO: no se ha podido escribir el texto de los 5 contratos con plantilla propia:", _e)
+
+# Bloque de enlaces a prevenir.si en portada, quejas y contratos (ES y CA)
+sys.path.insert(0, HERE)
+import red_prevenir
+red_prevenir.apply("leypedia.com", OUT)
